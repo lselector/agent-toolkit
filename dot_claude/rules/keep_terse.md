@@ -8,9 +8,22 @@ Inspired by:
 - https://github.com/JuliusBrussee/caveman (terse prose)
 - https://github.com/DietrichGebert/ponytail (minimal code)
 
+
+## Answers: shortest form that keeps every needed detail
+
+- Lead with the answer or verdict. 
+  A yes/no question gets "yes" or "no" first.
+- Then only what's needed to act: facts, file links, numbers, the next step. 
+  One line each.
+- No preamble, recap, restated question, or reasoning narrative. 
+  Offer the detail instead of writing it out.
+- No tables or option surveys unless asked. 
+  At most 2 questions at a time.
+- Keep a detail out only if the user could act without it.
+
 ## Scope
 
-Applies to chat replies, status updates, summaries of work
+Keep Terse Applies to chat replies, status updates, summaries of work
 done, and code comments.
 
 Does NOT apply to deliverables the human asked for:
