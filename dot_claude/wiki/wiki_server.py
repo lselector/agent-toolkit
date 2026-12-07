@@ -20,7 +20,7 @@ Usage:
 Requires: flask, markdown. Styles: styles.css.
 
 Created: 2026-09-15
-Last updated: 2026-09-15
+Last updated: 2026-12-07
 """
 
 import html
@@ -59,6 +59,12 @@ def page_url(name):
 
 
 # --------------------------------------------------------------
+def display(name):
+    """Readable form of a page name: underscores as spaces."""
+    return name.replace("_", " ")
+
+
+# --------------------------------------------------------------
 def anchor(url, label, cls=""):
     """HTML link with an escaped label."""
     c = f' class="{cls}"' if cls else ""
@@ -73,7 +79,7 @@ def wikify(text, idx):
     # --------------------------------------
     def repl(m):
         target = wp.link_target(m.group(1))
-        label = (m.group(2) or m.group(1)).strip()
+        label = (m.group(2) or display(m.group(1))).strip()
         if target in idx:
             return anchor(page_url(target), label)
         return (f'<span class="missing">'
@@ -106,7 +112,7 @@ def render(body, idx):
 # --------------------------------------------------------------
 def sidebar(idx):
     """Navigation: pinned dashboards, sections, Raw."""
-    items = [f"<li>{anchor(page_url(n), n)}</li>"
+    items = [f"<li>{anchor(page_url(n), display(n))}</li>"
              for n in PINNED if n in idx]
     items.append("<hr>")
     counts = {}
@@ -179,7 +185,7 @@ def infobox(meta):
 # --------------------------------------------------------------
 def backlinks_html(name):
     """'What links here' footer."""
-    hits = [anchor(page_url(p.name), p.name)
+    hits = [anchor(page_url(p.name), display(p.name))
             for p in wp.backlinks(name, ROOT)]
     if not hits:
         return ""
@@ -215,7 +221,7 @@ def wiki_page(name):
     meta, body = wp.split_frontmatter(page.text())
     ptype = html.escape(str(meta.get("type", page.section)))
     src = html.escape(wp.rel(page.path, ROOT))
-    title = html.escape(str(meta.get("title", name)))
+    title = html.escape(str(meta.get("title", display(name))))
     if body.lstrip().startswith("# "):
         title = ""  # the body brings its own heading
     article = (
@@ -226,7 +232,7 @@ def wiki_page(name):
         + '<div class="clear"></div>'
         + backlinks_html(name)
     )
-    return shell(name, article, idx)
+    return shell(display(name), article, idx)
 
 
 # --------------------------------------------------------------
@@ -242,7 +248,7 @@ def section_page(sec):
             continue
         meta, _ = wp.split_frontmatter(page.text())
         desc = html.escape(str(meta.get("description", "")))
-        link = anchor(page_url(page.name), page.name)
+        link = anchor(page_url(page.name), display(page.name))
         items.append(f"<li>{link}"
                      + (f" - {desc}" if desc else "")
                      + "</li>")
@@ -330,7 +336,7 @@ def search_hits(q):
     for page in wp.pages(ROOT):
         text = page.text()
         count = text.lower().count(ql)
-        in_title = ql in page.name.lower()
+        in_title = ql in display(page.name).lower()
         if not count and not in_title:
             continue
         pos = max(text.lower().find(ql), 0)

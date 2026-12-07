@@ -61,8 +61,8 @@ not folders, express relationships.
 | `Inbox/` | Quick captures to process later | pasted chat, rough notes |
 | `Raw/` | Source material, kept verbatim | PDF spec, saved web page, transcript |
 | `Wiki/Summaries/` | What one source says, no opinions | `stripe-webhooks-docs.md` |
-| `Wiki/Concepts/` | Ideas, decisions, patterns, domain terms | `Idempotent Webhooks.md`, `Decision - SQLite over Postgres.md` |
-| `Wiki/Entities/` | Things with a name | `Billing Service.md`, `Stripe.md`, `orders Table.md` |
+| `Wiki/Concepts/` | Ideas, decisions, patterns, domain terms | `Idempotent_Webhooks.md`, `Decision_-_SQLite_over_Postgres.md` |
+| `Wiki/Entities/` | Things with a name | `Billing_Service.md`, `Stripe.md`, `orders_Table.md` |
 | `Dashboards/` | Overviews that span many pages | `Index.md`, `Architecture.md`, `Decisions.md` |
 
 ## Page names
@@ -71,7 +71,11 @@ not folders, express relationships.
   are unique across the whole wiki; `check` reports
   duplicates.
 - Concepts, Entities and Dashboards use Title Case with
-  spaces: `Envelope Encryption.md`.
+  underscores instead of spaces:
+  `Envelope_Encryption.md`. Never put a space or a quote
+  in a file or folder name; `check` reports it as an
+  error. Keep the readable form, with spaces, in the
+  `title:` field. The web UI shows `_` as a space.
 - Summaries use the kebab-case stem of their Raw file:
   `Raw/02_apis/stripe-webhooks-docs.html` gets
   `Wiki/Summaries/stripe-webhooks-docs.md`.
@@ -102,7 +106,7 @@ same event can arrive more than once. The handler in
 ## Why
 
 Double-charging refunds happened twice in March 2026
-before this was added. See [[Billing Service]].
+before this was added. See [[Billing_Service]].
 
 ## Sources
 
@@ -146,7 +150,7 @@ Body rules:
 
 ## Links
 
-- Link with `[[Page Name]]` or `[[Page Name|shown text]]`.
+- Link with `[[Page_Name]]` or `[[Page_Name|shown text]]`.
   Plain Markdown links to `.md` files also work in the
   web UI.
 - Never wrap a `[[link]]` across two lines.

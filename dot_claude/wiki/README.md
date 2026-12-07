@@ -81,7 +81,7 @@ can import flask and markdown
 Pages:
 
 - `/` - `Dashboards/Home.md` if present, else the Index
-- `/wiki/<Page Name>` - a page with infobox and
+- `/wiki/<Page_Name>` - a page with infobox and
   "What links here"
 - `/section/<Concepts|Entities|Summaries|Dashboards>`
 - `/raw/` and `/raw/<path>` - read-only sources

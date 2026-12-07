@@ -56,7 +56,7 @@ timestamp: <date added>T00:00:00Z
 
 ## Related pages
 
-[[Concept A]] · [[Entity B]]
+[[Concept_A]] · [[Entity_B]]
 ```
 
 ## 4. Concepts and Entities

@@ -55,7 +55,7 @@ starting set of pages. Format reference:
 7. **Finish.**
    ```bash
    T index
-   T log "Seeded the wiki: [[Page A]], [[Page B]], ..."
+   T log "Seeded the wiki: [[Page_A]], [[Page_B]], ..."
    T check
    ```
    Fix every ERROR. Fix dangling links and orphans, or

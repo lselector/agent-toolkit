@@ -11,7 +11,7 @@ Usage:
     ~/.venvs/standard/bin/python ~/.claude/wiki/test_wiki.py
 
 Created: 2026-09-15
-Last updated: 2026-09-15
+Last updated: 2026-12-07
 """
 
 import importlib
@@ -36,7 +36,7 @@ tags: [security, keys]
 
 # Envelope Encryption
 
-Uses [[AWS KMS]] and [[Missing Page|a missing page]].
+Uses [[AWS_KMS]] and [[Missing_Page|a missing page]].
 """
 
 ENTITY = """---
@@ -48,7 +48,7 @@ tags:
 
 # AWS KMS
 
-Backs [[Envelope Encryption]].
+Backs [[Envelope_Encryption]].
 """
 
 
@@ -57,9 +57,9 @@ def make_wiki(tmp):
     """Create a small wiki with two linked pages."""
     root = Path(tmp) / "proj" / "wiki"
     we.init(root)
-    (root / "Wiki/Concepts/Envelope Encryption.md") \
+    (root / "Wiki/Concepts/Envelope_Encryption.md") \
         .write_text(CONCEPT, encoding="utf-8")
-    (root / "Wiki/Entities/AWS KMS.md") \
+    (root / "Wiki/Entities/AWS_KMS.md") \
         .write_text(ENTITY, encoding="utf-8")
     return root
 
@@ -119,7 +119,7 @@ class TestEdit(unittest.TestCase):
     def test_index_lists_pages(self):
         """Index links every page with its description."""
         text = we.build_index(self.root).read_text()
-        self.assertIn("[[Envelope Encryption]] - Encrypt",
+        self.assertIn("[[Envelope_Encryption]] - Encrypt",
                       text)
         self.assertIn("## Entities (1)", text)
 
@@ -138,10 +138,15 @@ class TestEdit(unittest.TestCase):
     def test_check(self):
         """Reports missing type, dangling link, index."""
         (self.root / "Wiki/Concepts/Bad.md").write_text("x")
+        (self.root / "Wiki/Concepts/Bad Name.md") \
+            .write_text("---\ntype: Concept\n---\n")
         errors, warnings = wp.check(self.root)
         self.assertTrue(any("Bad.md: no 'type'" in e
                             for e in errors))
-        self.assertTrue(any("[[Missing Page]]" in w
+        self.assertTrue(any("Bad Name.md: space or quote"
+                            in e for e in errors))
+        (self.root / "Wiki/Concepts/Bad Name.md").unlink()
+        self.assertTrue(any("[[Missing_Page]]" in w
                             for w in warnings))
         self.assertTrue(any("not in Index" in w
                             for w in warnings))
@@ -156,8 +161,8 @@ class TestEdit(unittest.TestCase):
     def test_backlinks_and_root_search(self):
         """Backlinks work; root is found from a subdir."""
         names = [p.name for p in
-                 wp.backlinks("AWS KMS", self.root)]
-        self.assertIn("Envelope Encryption", names)
+                 wp.backlinks("AWS_KMS", self.root)]
+        self.assertIn("Envelope_Encryption", names)
         sub = self.root.parent / "src" / "pkg"
         sub.mkdir(parents=True)
         old = os.getcwd()
@@ -186,8 +191,9 @@ class TestServer(unittest.TestCase):
             server = importlib.import_module("wiki_server")
             c = server.app.test_client()
             self.assertEqual(c.get("/").status_code, 302)
-            page = c.get("/wiki/Envelope Encryption").text
-            self.assertIn('href="/wiki/AWS%20KMS"', page)
+            page = c.get("/wiki/Envelope_Encryption").text
+            self.assertIn('href="/wiki/AWS_KMS">AWS KMS</a>',
+                          page)
             self.assertIn('class="missing"', page)
             self.assertIn("What links here", page)
             hits = c.get("/search?q=kms").text

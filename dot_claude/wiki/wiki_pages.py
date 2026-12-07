@@ -21,7 +21,7 @@ Usage:
     errors, warnings = wp.check(root)
 
 Created: 2026-09-15
-Last updated: 2026-09-15
+Last updated: 2026-12-07
 """
 
 import fnmatch
@@ -43,6 +43,7 @@ SOURCES_FILE = "sources.md"
 LINK_RX = re.compile(
     r"\[\[([^\]|\n]+?)(?:\|([^\]\n]+))?\]\]"
 )
+BAD_NAME_RX = re.compile(r"[ '\"‘’“”]")
 FM_RX = re.compile(
     r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.S
 )
@@ -249,6 +250,9 @@ def check_pages(root, idx):
                           f"'{page.name}': {seen[page.name]}"
                           f" and {r}")
         seen.setdefault(page.name, r)
+        if BAD_NAME_RX.search(page.name):
+            errors.append(f"{r}: space or quote in name;"
+                          " use _")
         meta, body = split_frontmatter(page.text())
         reserved = page.path.name.lower() in RESERVED
         if not reserved and not meta.get("type"):

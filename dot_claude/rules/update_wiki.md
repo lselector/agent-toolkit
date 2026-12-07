@@ -14,8 +14,8 @@ wiki pages for the first time in a session.
 If `wiki/` exists, consult it before researching,
 designing, or debugging something that may have been
 seen before. Grep it or start at
-`wiki/Dashboards/Index.md`, and follow `[[Page Name]]`
-links by finding `Page Name.md`. When a page disagrees
+`wiki/Dashboards/Index.md`, and follow `[[Page_Name]]`
+links by finding `Page_Name.md`. When a page disagrees
 with the code, the code wins; fix the page.
 
 ## Create it
