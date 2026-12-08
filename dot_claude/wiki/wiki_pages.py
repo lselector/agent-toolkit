@@ -43,7 +43,9 @@ SOURCES_FILE = "sources.md"
 LINK_RX = re.compile(
     r"\[\[([^\]|\n]+?)(?:\|([^\]\n]+))?\]\]"
 )
-BAD_NAME_RX = re.compile(r"[ '\"‘’“”]")
+# Allowed file/folder name: letters, digits, _ and -, plus
+# one extension. Hidden tool files (.gitkeep) are exempt.
+NAME_RX = re.compile(r"[A-Za-z0-9_-]+(\.[A-Za-z0-9]+)?")
 FM_RX = re.compile(
     r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.S
 )
@@ -250,9 +252,6 @@ def check_pages(root, idx):
                           f"'{page.name}': {seen[page.name]}"
                           f" and {r}")
         seen.setdefault(page.name, r)
-        if BAD_NAME_RX.search(page.name):
-            errors.append(f"{r}: space or quote in name;"
-                          " use _")
         meta, body = split_frontmatter(page.text())
         reserved = page.path.name.lower() in RESERVED
         if not reserved and not meta.get("type"):
@@ -310,6 +309,23 @@ def check_sources(root):
 
 
 # --------------------------------------------------------------
+def bad_names(root):
+    """Errors: file or folder names outside NAME_RX."""
+    errors = []
+    for dirpath, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        for name in sorted(dirs + files):
+            if name.startswith("."):
+                continue
+            if not NAME_RX.fullmatch(name):
+                r = rel(Path(dirpath) / name, root)
+                errors.append(
+                    f"{r}: bad name; use only letters,"
+                    " digits, _ and -")
+    return errors
+
+
+# --------------------------------------------------------------
 def check(root):
     """Lint the whole wiki; return (errors, warnings)."""
     idx = page_index(root)
@@ -319,4 +335,5 @@ def check(root):
     page_errors, warnings = check_pages(root, idx)
     warnings += check_graph(root, idx)
     warnings += check_sources(root)
+    errors += bad_names(root)
     return errors + page_errors, warnings

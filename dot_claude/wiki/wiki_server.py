@@ -65,6 +65,27 @@ def display(name):
 
 
 # --------------------------------------------------------------
+def title_of(page):
+    """Title, if it is the page name spelled in full."""
+    meta, _ = wp.split_frontmatter(page.text())
+    title = str(meta.get("title") or "")
+    if title and same_name(title, page.name):
+        return title
+    return display(page.name)
+
+
+# --------------------------------------------------------------
+def same_name(title, name):
+    """True if title is name spelled with forbidden chars."""
+    # --------------------------------------
+    def norm(s):
+        """Lowercase letters and digits; & and + spelled out."""
+        s = s.lower().replace("&", "and").replace("+", "plus")
+        return re.sub(r"[^a-z0-9]", "", s)
+    return norm(title) == norm(name)
+
+
+# --------------------------------------------------------------
 def anchor(url, label, cls=""):
     """HTML link with an escaped label."""
     c = f' class="{cls}"' if cls else ""
@@ -79,8 +100,11 @@ def wikify(text, idx):
     # --------------------------------------
     def repl(m):
         target = wp.link_target(m.group(1))
-        label = (m.group(2) or display(m.group(1))).strip()
-        if target in idx:
+        page = idx.get(target)
+        label = m.group(2) or (title_of(page) if page
+                               else display(target))
+        label = label.strip()
+        if page:
             return anchor(page_url(target), label)
         return (f'<span class="missing">'
                 f"{html.escape(label)}</span>")
@@ -112,7 +136,7 @@ def render(body, idx):
 # --------------------------------------------------------------
 def sidebar(idx):
     """Navigation: pinned dashboards, sections, Raw."""
-    items = [f"<li>{anchor(page_url(n), display(n))}</li>"
+    items = [f"<li>{anchor(page_url(n), title_of(idx[n]))}</li>"
              for n in PINNED if n in idx]
     items.append("<hr>")
     counts = {}
@@ -185,7 +209,7 @@ def infobox(meta):
 # --------------------------------------------------------------
 def backlinks_html(name):
     """'What links here' footer."""
-    hits = [anchor(page_url(p.name), display(p.name))
+    hits = [anchor(page_url(p.name), title_of(p))
             for p in wp.backlinks(name, ROOT)]
     if not hits:
         return ""
@@ -232,7 +256,7 @@ def wiki_page(name):
         + '<div class="clear"></div>'
         + backlinks_html(name)
     )
-    return shell(display(name), article, idx)
+    return shell(title_of(page), article, idx)
 
 
 # --------------------------------------------------------------
@@ -248,7 +272,7 @@ def section_page(sec):
             continue
         meta, _ = wp.split_frontmatter(page.text())
         desc = html.escape(str(meta.get("description", "")))
-        link = anchor(page_url(page.name), display(page.name))
+        link = anchor(page_url(page.name), title_of(page))
         items.append(f"<li>{link}"
                      + (f" - {desc}" if desc else "")
                      + "</li>")
@@ -336,7 +360,7 @@ def search_hits(q):
     for page in wp.pages(ROOT):
         text = page.text()
         count = text.lower().count(ql)
-        in_title = ql in display(page.name).lower()
+        in_title = ql in title_of(page).lower()
         if not count and not in_title:
             continue
         pos = max(text.lower().find(ql), 0)
@@ -361,7 +385,7 @@ def search():
     for _, page, snip in hits:
         out.append(
             f'<div class="result"><b>'
-            f"{anchor(page_url(page.name), page.name)}</b>"
+            f"{anchor(page_url(page.name), title_of(page))}</b>"
             f" <small>({page.section})</small><br>"
             f'<span class="snippet">{snip}</span></div>')
     return shell(f"Search: {q}", "".join(out), idx, q)

@@ -46,6 +46,10 @@ the project, the wiki says what we know about it.
 ## Always
 
 - Never edit files in `wiki/Raw/`; they are sources.
+- File and folder names in `wiki/` use only letters,
+  digits, `_` and `-`, plus one `.` before the
+  extension: `Node_js.md`, not `Node.js.md`. Never a
+  space, quote, double quote or any other character.
 - Never write secrets or personal data into the wiki.
 - Keep `Wiki/Concepts/`, `Wiki/Entities/`,
   `Wiki/Summaries/` flat; one subject per page.

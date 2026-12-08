@@ -138,14 +138,17 @@ class TestEdit(unittest.TestCase):
     def test_check(self):
         """Reports missing type, dangling link, index."""
         (self.root / "Wiki/Concepts/Bad.md").write_text("x")
-        (self.root / "Wiki/Concepts/Bad Name.md") \
-            .write_text("---\ntype: Concept\n---\n")
+        bad = ["Bad Name.md", "Node.js.md", "AT&T.md"]
+        for name in bad:
+            (self.root / "Wiki/Concepts" / name) \
+                .write_text("---\ntype: Concept\n---\n")
         errors, warnings = wp.check(self.root)
         self.assertTrue(any("Bad.md: no 'type'" in e
                             for e in errors))
-        self.assertTrue(any("Bad Name.md: space or quote"
-                            in e for e in errors))
-        (self.root / "Wiki/Concepts/Bad Name.md").unlink()
+        for name in bad:
+            self.assertTrue(any(f"{name}: bad name" in e
+                                for e in errors))
+            (self.root / "Wiki/Concepts" / name).unlink()
         self.assertTrue(any("[[Missing_Page]]" in w
                             for w in warnings))
         self.assertTrue(any("not in Index" in w
@@ -186,6 +189,8 @@ class TestServer(unittest.TestCase):
         """Page, search, raw traversal and 404."""
         with tempfile.TemporaryDirectory() as tmp:
             root = make_wiki(tmp)
+            (root / "Wiki/Entities/Node_js.md").write_text(
+                "---\ntype: Entity\ntitle: Node.js\n---\n")
             we.build_index(root)
             sys.argv = ["wiki_server.py", str(root)]
             server = importlib.import_module("wiki_server")
@@ -198,6 +203,8 @@ class TestServer(unittest.TestCase):
             self.assertIn("What links here", page)
             hits = c.get("/search?q=kms").text
             self.assertIn("3 pages found", hits)
+            ents = c.get("/section/Entities").text
+            self.assertIn('Node_js">Node.js</a>', ents)
             bad = c.get("/raw/../Dashboards/Log.md")
             self.assertEqual(bad.status_code, 404)
             self.assertEqual(c.get("/raw/sources.md")

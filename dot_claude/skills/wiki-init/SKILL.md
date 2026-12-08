@@ -28,7 +28,8 @@ starting set of pages. Format reference:
    top-level source layout. Skim the main entry points.
    Check `git log --oneline | head -30` for recent themes.
    If the user named sources (URLs, PDFs, notes), copy
-   them into `Raw/` and register them in
+   them into `Raw/` under clean kebab-case names
+   (letters, digits, `_`, `-` only) and register them in
    `Raw/sources.md`.
 
 4. **Write `Dashboards/Topics.md`.** Replace the

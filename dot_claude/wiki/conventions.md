@@ -70,16 +70,22 @@ not folders, express relationships.
 - A page's name is its file name without `.md`. Names
   are unique across the whole wiki; `check` reports
   duplicates.
+- Every file and folder name in the wiki, `Raw/` and
+  `Inbox/` included, uses only letters, digits, `_` and
+  `-`, plus one `.` before the file extension. No
+  spaces, quotes, double quotes, dots inside the name,
+  `&`, `+`, `(`, `,` or any other character. `check`
+  reports a bad name as an error. Hidden tool files such
+  as `.gitkeep` and `.obsidian/` are exempt.
 - Concepts, Entities and Dashboards use Title Case with
-  underscores instead of spaces:
-  `Envelope_Encryption.md`. Never put a space or a quote
-  in a file or folder name; `check` reports it as an
-  error. Keep the readable form, with spaces, in the
-  `title:` field. The web UI shows `_` as a space.
+  `_` between words: `Envelope_Encryption.md`. Spell out
+  what the rule forbids: `Node.js` becomes `Node_js.md`,
+  `AT&T` becomes `AT_and_T.md`. Keep the readable form in
+  the `title:` field. The web UI shows `_` as a space.
 - Summaries use the kebab-case stem of their Raw file:
   `Raw/02_apis/stripe-webhooks-docs.html` gets
-  `Wiki/Summaries/stripe-webhooks-docs.md`.
-- No `/`, `|`, `#`, `[` or `]` in a name.
+  `Wiki/Summaries/stripe-webhooks-docs.md`. Rename a
+  source to such a name when you put it in `Raw/`.
 
 ## Page format (OKF)
 

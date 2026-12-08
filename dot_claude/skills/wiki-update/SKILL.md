@@ -25,7 +25,7 @@ Gather candidates from three places:
   bug causes, gotchas, facts the user explained.
   Code-derivable trivia does not count.
 - **`Inbox/`.** Each note is either a source (move it to
-  `Raw/`, register it) or knowledge (file it into pages,
+  `Raw/` under a clean kebab-case name, register it) or knowledge (file it into pages,
   then delete the note).
 - **`Raw/`.** `check` warns about Raw files that no
   summary cites. Those need summaries. Add a
@@ -73,6 +73,8 @@ For each subject found in step 2:
 3. **Missing**: create a flat page in `Wiki/Concepts/`
    (ideas, decisions, patterns, domain terms) or
    `Wiki/Entities/` (named things) with full frontmatter.
+   Name the file in Title Case with `_` between words,
+   letters, digits, `_` and `-` only: `Node_js.md`.
    For a decision, use `type: Decision` and cover
    context, the choice, alternatives, consequences.
 
@@ -124,4 +126,8 @@ open warnings. Do not commit unless asked.
   user.
 - No secrets, tokens, or personal data.
 - Never edit files in `Raw/`.
+- File and folder names use only letters, digits, `_`
+  and `-`, plus one `.` before the extension. No
+  spaces, quotes or other characters
+  (`conventions.md`, Page names).
 - Prose per the humanize skill.
